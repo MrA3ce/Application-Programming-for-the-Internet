@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PropertyHub Kenya</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 1rem 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ffd700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1.1rem;
+        }
+
+        .btn-logout {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #1e3c72;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* User Profile Card */
+        .profile-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            color: #1e3c72;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-email {
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-gender {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .profile-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .btn-profile {
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e3c72;
+            border: 2px solid #1e3c72;
+        }
+
+        .btn-secondary:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            opacity: 0.9;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: #1e3c72;
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-card h3 {
+            color: #1e3c72;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .action-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Section Styling */
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Saved Properties */
+        .property-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .property-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .property-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: #1e3c72;
+        }
+
+        .property-thumb {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .property-details {
+            flex: 1;
+        }
+
+        .property-price {
+            color: #1e3c72;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .property-name {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .property-location {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-specs {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .btn-view {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #2a5298;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            padding: 1rem;
+            border-left: 3px solid #1e3c72;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .activity-date {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .activity-text {
+            color: #333;
+        }
+
+        /* Recommendations */
+        .recommendation-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .rec-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .rec-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .rec-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .rec-info {
+            padding: 1rem;
+        }
+
+        .rec-price {
+            color: #1e3c72;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .rec-title {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .rec-location {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .rec-specs {
+            display: flex;
+            gap: 0.8rem;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .property-item {
+                flex-direction: column;
+            }
+
+            .property-thumb {
+                width: 100%;
+                height: 150px;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">🏠 PropertyHub Kenya</div>
+            <div class="user-info">
+                <div class="user-avatar" id="navAvatar">JD</div>
+                <span id="navUserName">John Doe</span>
+                <a href="landing.html" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- User Profile Card -->
+            <aside class="profile-card">
+                <div class="profile-avatar-large" id="profileAvatar">JD</div>
+                <div class="profile-name" id="profileName">John Doe</div>
+                <div class="profile-email" id="profileEmail">john.doe@email.com</div>
+                <div class="profile-gender" id="profileGender">Male</div>
+
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">Saved Properties</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24</div>
+                        <div class="stat-label">Property Views</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Days Active</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn-profile btn-primary">Edit Profile</button>
+                    <button class="btn-profile btn-secondary">Account Settings</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <h1 id="welcomeMessage">Welcome back, John! 👋</h1>
+                    <p>Ready to find your dream property? Browse your saved listings or explore new opportunities.</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card">
+                        <div class="action-icon">🔍</div>
+                        <h3>Search Properties</h3>
+                        <p>Find new listings</p>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">📝</div>
+                        <h3>Post Listing</h3>
+                        <p>Add your property</p>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">💬</div>
+                        <h3>Messages</h3>
+                        <p>3 new messages</p>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">📊</div>
+                        <h3>Analytics</h3>
+                        <p>View insights</p>
+                    </div>
+                </div>
+
+                <!-- Saved Properties -->
+                <div class="section">
+                    <h2>💾 Saved Favorite Properties</h2>
+                    <div class="property-list">
+                        <div class="property-item">
+                            <div class="property-thumb">🏡</div>
+                            <div class="property-details">
+                                <div class="property-price">KSH 12,500,000</div>
+                                <div class="property-name">Modern 3-Bedroom House</div>
+                                <div class="property-location">📍 Karen, Nairobi</div>
+                                <div class="property-specs">
+                                    <span>🛏️ 3 Beds</span>
+                                    <span>🚿 2 Baths</span>
+                                    <span>📏 250 m²</span>
+                                </div>
+                            </div>
+                            <button class="btn-view">View Details</button>
+                        </div>
+
+                        <div class="property-item">
+                            <div class="property-thumb">🏢</div>
+                            <div class="property-details">
+                                <div class="property-price">KSH 8,000,000</div>
+                                <div class="property-name">Luxury Apartment</div>
+                                <div class="property-location">📍 Kilimani, Nairobi</div>
+                                <div class="property-specs">
+                                    <span>🛏️ 2 Beds</span>
+                                    <span>🚿 2 Baths</span>
+                                    <span>📏 120 m²</span>
+                                </div>
+                            </div>
+                            <button class="btn-view">View Details</button>
+                        </div>
+
+                        <div class="property-item">
+                            <div class="property-thumb">🏘️</div>
+                            <div class="property-details">
+                                <div class="property-price">KSH 25,000,000</div>
+                                <div class="property-name">Spacious Villa with Pool</div>
+                                <div class="property-location">📍 Runda, Nairobi</div>
+                                <div class="property-specs">
+                                    <span>🛏️ 5 Beds</span>
+                                    <span>🚿 4 Baths</span>
+                                    <span>📏 450 m²</span>
+                                </div>
+                            </div>
+                            <button class="btn-view">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section">
+                    <h2>📊 Recent Activity</h2>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-date">Today, 2:45 PM</div>
+                            <div class="activity-text">Saved property in Karen</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-date">Yesterday, 4:20 PM</div>
+                            <div class="activity-text">Viewed 3-bedroom apartment in Kilimani</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-date">2 days ago</div>
+                            <div class="activity-text">Searched properties in Westlands</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-date">3 days ago</div>
+                            <div class="activity-text">Updated search preferences</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommended Properties -->
+                <div class="section">
+                    <h2>✨ Recommended For You</h2>
+                    <div class="recommendation-cards">
+                        <div class="rec-card">
+                            <div class="rec-image">🏠</div>
+                            <div class="rec-info">
+                                <div class="rec-price">KSH 9,500,000</div>
+                                <div class="rec-title">Cozy Family Home</div>
+                                <div class="rec-location">📍 Lavington, Nairobi</div>
+                                <div class="rec-specs">
+                                    <span>🛏️ 4 Beds</span>
+                                    <span>🚿 3 Baths</span>
+                                    <span>📏 200 m²</span>
+                                </div>
+                                <button class="btn-view">View Details</button>
+                            </div>
+                        </div>
+
+                        <div class="rec-card">
+                            <div class="rec-image">🏢</div>
+                            <div class="rec-info">
+                                <div class="rec-price">KSH 6,800,000</div>
+                                <div class="rec-title">Modern Penthouse</div>
+                                <div class="rec-location">📍 Upperhill, Nairobi</div>
+                                <div class="rec-specs">
+                                    <span>🛏️ 3 Beds</span>
+                                    <span>🚿 2 Baths</span>
+                                    <span>📏 150 m²</span>
+                                </div>
+                                <button class="btn-view">View Details</button>
+                            </div>
+                        </div>
+
+                        <div class="rec-card">
+                            <div class="rec-image">🏡</div>
+                            <div class="rec-info">
+                                <div class="rec-price">KSH 15,000,000</div>
+                                <div class="rec-title">Executive Townhouse</div>
+                                <div class="rec-location">📍 Kitisuru, Nairobi</div>
+                                <div class="rec-specs">
+                                    <span>🛏️ 4 Beds</span>
+                                    <span>🚿 3 Baths</span>
+                                    <span>📏 280 m²</span>
+                                </div>
+                                <button class="btn-view">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Load user data from session storage
+        function loadUserProfile() {
+            const currentUser = sessionStorage.getItem('currentUser');
+            
+            if (currentUser) {
+                const userData = JSON.parse(currentUser);
+                
+                // Get initials for avatar
+                const firstInitial = userData.firstName ? userData.firstName.charAt(0).toUpperCase() : 'U';
+                const lastInitial = userData.lastName ? userData.lastName.charAt(0).toUpperCase() : 'S';
+                const initials = firstInitial + lastInitial;
+                
+                // Update profile information
+                document.getElementById('profileName').textContent = `${userData.firstName} ${userData.lastName}`;
+                document.getElementById('profileEmail').textContent = userData.email;
+                document.getElementById('profileAvatar').textContent = initials;
+                document.getElementById('navAvatar').textContent = initials;
+                document.getElementById('navUserName').textContent = `${userData.firstName} ${userData.lastName}`;
+                document.getElementById('welcomeMessage').textContent = `Welcome back, ${userData.firstName}! 👋`;
+                
+                // Update gender if available
+                if (userData.gender) {
+                    const genderDisplay = userData.gender.charAt(0).toUpperCase() + userData.gender.slice(1);
+                    document.getElementById('profileGender').textContent = genderDisplay;
+                }
+            } else {
+                // If no user session, redirect to login
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Load profile on page load
+        document.addEventListener('DOMContentLoaded', loadUserProfile);
+    </script>
+</body>
+</html>
